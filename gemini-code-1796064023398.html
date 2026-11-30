@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión Pixelada de Navidad 2026 - 1.º ESO (Adaptación 4.º Primaria / TEA)</title>
+  <style>
+    :root {
+      --bg-page: #f0f7ff;
+      --bg-panel: #ffffff;
+      --bg-soft: #e2eefc;
+      --border-pixel: #1e293b;
+      --primary-blue: #1d4ed8;
+      --primary-green: #15803d;
+      --accent-gold: #d97706;
+      --accent-red: #b91c1c;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --focus-ring: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      font-size: 17px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 8px;
+      background: var(--primary-blue);
+      color: #fff;
+      padding: 10px 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      z-index: 100;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 8px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    header {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 0.75rem;
+    }
+
+    .top-banner {
+      background: var(--bg-panel);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 4px 4px 0 var(--border-pixel);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .title-area h1 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      color: var(--primary-blue);
+    }
+
+    .title-area p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .xp-badge {
+      background: #fef3c7;
+      border: 2px solid var(--accent-gold);
+      color: #78350f;
+      font-weight: 800;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-hud {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 2px solid var(--border-pixel);
+      border-radius: 8px;
+      padding: 0.48rem 0.85rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn-hud:hover {
+      background: #dbeafe;
+    }
+    .btn-hud.active {
+      background: #fef3c7;
+      border-color: var(--accent-gold);
+    }
+
+    /* Panel superior: Inventario + Escenario pixelado con nieve */
+    .game-status-grid {
+      max-width: 1080px;
+      margin: 0.75rem auto 1.25rem;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .game-status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 4px 4px 0 var(--border-pixel);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .panel-title {
+      margin: 0 0 0.65rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .inventory-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .inv-slot {
+      width: 36px;
+      height: 40px;
+      border: 2px solid var(--border-pixel);
+      border-radius: 6px;
+      background: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #64748b;
+    }
+
+    .inv-slot.unlocked {
+      background: #dcfce7;
+      border-color: var(--primary-green);
+      color: #14532d;
+    }
+
+    .inv-gap {
+      width: 12px;
+    }
+
+    /* Escenario Pixelado con Árbol Nevado */
+    .scene-wrapper {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      border: 2px solid var(--border-pixel);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0f294a;
+    }
+
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .scene-cover-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      z-index: 3;
+    }
+
+    .cover-tile {
+      background: #cbd5e1;
+      border: 1px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #334155;
+      transition: opacity 0.25s ease;
+    }
+
+    .cover-tile.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Cuadrícula de 14 niveles */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1rem 2.5rem;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 0.9rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .level-btn {
+      width: 100%;
+      min-height: 138px;
+      background: var(--bg-panel);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 4px 4px 0 var(--border-pixel);
+      border-radius: 12px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      color: var(--text-main);
+    }
+
+    .level-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary-blue);
+    }
+
+    .level-btn.solved {
+      background: #f0fdf4;
+      border-color: var(--primary-green);
+      box-shadow: 4px 4px 0 var(--primary-green);
+    }
+
+    .level-btn.locked {
+      background: #e2e8f0;
+      color: #475569;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .level-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .level-day {
+      background: var(--primary-blue);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .level-btn.solved .level-day {
+      background: var(--primary-green);
+    }
+
+    .level-btn.locked .level-day {
+      background: #64748b;
+    }
+
+    .
