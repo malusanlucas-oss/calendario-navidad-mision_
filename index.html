@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misión Pixelada de Navidad · Calendario Gamer (1.º ESO · Nivel 4.º Primaria)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías legibles y claras (Atkinson Hyperlegible para lectura + JetBrains Mono para marcadores XP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Diseño sensorial tranquilo para TEA con estética de videojuego de bloques:
+       alto contraste cómodo, bordes definidos estilo inventario y cero flashes o parpadeos */
+    body {
+      font-family: 'Atkinson Hyperlegible', sans-serif;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-game {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Botón estilo bloque de videojuego con sombra sólida 2D (sin animaciones bruscas) */
+    .pixel-box {
+      box-shadow: 0 4px 0 #1e293b;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .pixel-box:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #1e293b;
+    }
+    .pixel-box:not(:disabled):active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1e293b;
+    }
+
+    /* Foco de alto contraste para teclado y pulsadores */
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 4px solid #0284c7;
+      outline-offset: 2px;
+    }
+
+    /* Animación de nieve pixelada lenta, suave y continua sobre el árbol (respetando TEA y prefers-reduced-motion) */
+    @keyframes pixelSnowFall {
+      0% {
+        transform: translateY(-16px);
+      }
+      100% {
+        transform: translateY(156px);
+      }
+    }
+
+    .pixel-snow-flake {
+      animation-name: pixelSnowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .snow-paused .pixel-snow-flake {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pixel-snow-flake {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-slate-900">
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- HUD SUPERIOR TIPO VIDEOJUEGO (PREDECIBLE, CLARO Y SIN SOBRECARGA)     -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-4 border-slate-800 rounded-3xl p-5 sm:p-7 pixel-box mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs sm:text-sm font-extrabold mb-2">
+            <span aria-hidden="true">🎮</span>
+            <span>WORLD 12 · DICIEMBRE 2026 · 14 NIVELES (COMUNITAT VALENCIANA)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
+            <span>Misión Pixelada de Navidad</span>
+          </h1>
+          <p class="text-slate-700 text-base mt-1.5 max-w-2xl leading-relaxed">
+            <strong>Reglas del juego:</strong> Cada día de clase entramos en <strong>1 nivel</strong>, miramos el <strong>mapa de ayuda</strong> y elegimos la respuesta para ganar <strong>+100 XP</strong> y desbloquear el trofeo pixelado.
+          </p>
+        </div>
+
+        <!-- Controles de Aula / Modo Profe (PIN 240475) -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+          <div class="flex items-center gap-3 bg-slate-100 px-4 py-2.5 rounded-2xl border-2 border-slate-400">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-800" id="modeLabel">Modo Aula (Por fecha)</span>
+            <button
+              id="btnToggleTeacher"
+              onclick="toggleTeacherMode()"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Cambiar entre Modo Aula y Modo Profe"
+              class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-slate-700 bg-slate-300 transition-colors duration-200"
+            >
+              <span id="teacherKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white border border-slate-700 transition duration-200 translate-x-0"></span>
+            </button>
+            <span class="text-xs sm:text-sm font-extrabold text-amber-900">Modo Profe</span>
+          </div>
+
+          <div class="flex items-center gap-2 justify-end">
+            <span id="todayDateBadge" class="font-game text-xs font-bold bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl border-2 border-slate-300"></span>
+            <button
+              type="button"
+              onclick="openResetModal()"
+              class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-800 hover:text-rose-900 border-2 border-slate-400 hover:border-rose-500 text-xs font-extrabold cursor-pointer"
+            >
+              ↺ Reiniciar partida
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARCADOR DE XP + BARRA DE PROGRESO + TROFEO PIXELADO DE 14 PIEZAS -->
+      <div class="mt-6 pt-5 border-t-2 border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+
+        <!-- Columna izquierda: Barra XP y 14 ranuras de inventario de letras -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Barra de experiencia (XP) -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 border-2 border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-game text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                <span aria-hidden="true">⚡</span>
+                <span>PUNTOS DE EXPERIENCIA: <span id="xpCounter">0</span> / 1400 XP</span>
+              </span>
+              <span id="progressCounter" class="font-game text-xs sm:text-sm font-extrabold bg-emerald-500 text-slate-950 px-2.5 py-0.5 rounded-lg">
+                0/14 NIVELES
+              </span>
+            </div>
+            <!-- Barra visual de progreso dividida en 14 segmentos claros -->
+            <div
+              class="w-full h-5 bg-slate-800 rounded-xl p-1 border border-slate-600 overflow-hidden"
+              role="progressbar"
+              id="xpProgressBarWrapper"
+              aria-valuemin="0"
+              aria-valuemax="14"
+              aria-valuenow="0"
+              aria-label="Progreso de niveles completados"
+            >
+              <div id="xpProgressBar" class="h-full bg-emerald-400 rounded-lg transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Inventario de 14 letras del Código Secreto -->
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+              <span aria-hidden="true">🎒</span>
+              <span>INVENTARIO DE LETRAS SECRETAS (14 RANURAS):</span>
+            </p>
+            <div id="secretLettersGrid" class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-live="polite">
+              <!-- Se genera dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Escenario / Trofeo Pixelado SVG que se revela en 14 bloques -->
+        <div class="lg:col-span-5 bg-slate-100 border-2 border-slate-400 rounded-2xl p-3.5 flex flex-col items-center">
+          <div class="w-full max-w-[336px] flex items-center justify-between gap-2 mb-2">
+            <p class="font-game text-xs font-extrabold uppercase tracking-wider text-slate-800">
+              🏆 Escenario Pixelado (14 Bloques)
+            </p>
+            <button
+              type="button"
+              id="btnToggleSnow"
+              onclick="toggleSnowfall()"
+              aria-pressed="true"
+              class="font-game text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-500 text-sky-950 cursor-pointer"
+            >
+              ❄️ Nieve: Sí
+            </button>
+          </div>
+          <div id="pixelTrophyContainer" class="w-full max-w-[336px] rounded-xl overflow-hidden border-2 border-slate-800 bg-white">
+            <!-- SVG pixel art generado por JS -->
+          </div>
+          <p class="text-xs text-slate-700 font-bold mt-2 text-center">
+            Cada nivel completado destapa un bloque y deja ver la nieve cayendo sobre el árbol.
+          </p>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- LEYENDA VISUAL DE MUNDOS / TEMAS (4.º PRIMARIA) -->
+    <section aria-label="Tipos de misiones matemáticas" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div class="bg-sky-50 border-2 border-sky-500 rounded-2xl p-3 flex items-center gap-3">
+        <span class="text-2xl shrink-0" aria-hidden="true">🧱</span>
+        <div>
+          <p class="font-game text-[11px] font-extrabold text-sky-900 uppercase">Mundo 1</p>
+          <p class="text-sm font-extrabold text-slate-900">Números, sumas y restas</p>
+        </div>
+      </div>
+      <div class="bg-amber-50 border-2 border-amber-500 rounded-2xl p-3 flex items-center gap-3">
+        <span class="text-2xl shrink-0" aria-hidden="true">🪙</span>
+        <div>
+          <p class="font-game text-[11px] font-extrabold text-amber-900 uppercase">Mundo 2</p>
+          <p class="text-sm font-extrabold text-slate-900">Multiplicar y repartir</p>
+        </div>
+      </div>
+      <div class="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-3 flex items-center gap-3">
+        <span class="text-2xl shrink-0" aria-hidden="true">❤️</span>
+        <div>
+          <p class="font-game text-[11px] font-extrabold text-emerald-900 uppercase">Mundo 3</p>
+          <p class="text-sm font-extrabold text-slate-900">Fracciones y barras</p>
+        </div>
+      </div>
+      <div class="bg-purple-50 border-2 border-purple-500 rounded-2xl p-3 flex items-center gap-3">
+        <span class="text-2xl shrink-0" aria-hidden="true">🏪</span>
+        <div>
+          <p class="font-game text-[11px] font-extrabold text-purple-900 uppercase">Mundo 4</p>
+          <p class="text-sm font-extrabold text-slate-900">Tienda, euros y reloj</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE ESTADO INFORMATIVA -->
+    <div id="statusNotice" class="mb-5 px-4 py-3 rounded-2xl bg-white border-2 border-slate-400 text-slate-900 text-sm font-bold flex items-center gap-2.5">
+      <span class="text-xl shrink-0" aria-hidden="true">🕹️</span>
+      <span id="statusNoticeText">Selecciona el nivel del día de hoy para empezar la misión.</span>
+    </div>
+
+    <!-- MAPA DE 14 NIVELES (DÍAS LECTIVOS DE DICIEMBRE 2026 EN COMUNITAT VALENCIANA) -->
+    <main>
+      <div id="calendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- Niveles generados dinámicamente -->
+      </div>
+    </main>
+
+    <!-- PANTALLA DE VICTORIA FINAL AL COMPLETAR LOS 14 NIVELES -->
+    <section id="victoryBanner" class="hidden mt-8 bg-emerald-50 border-4 border-emerald-600 rounded-3xl p-6 sm:p-8 text-center pixel-box">
+      <div class="text-5xl mb-3" aria-hidden="true">🏆🎮🎄</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-950 mb-2">
+        ¡JUEGO COMPLETADO! 1400 / 1400 XP
+      </h2>
+      <p class="text-lg text-emerald-900 max-w-xl mx-auto">
+        Has superado todos los niveles de diciembre y has conseguido el código secreto:
+        <strong class="font-game inline-block mt-2 px-4 py-1.5 rounded-xl bg-slate-900 text-amber-300 border-2 border-slate-800">BON NADAL MATES!</strong>
+      </p>
+    </section>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DE NIVEL DIARIO (ESTRUCTURA FIJA Y PREDECIBLE EN 3 PASOS)         -->
+  <!-- ======================================================================= -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/80 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="actTitle">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+
+      <!-- Cabecera del Nivel -->
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="actLevelChip" class="font-game px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+            NIVEL 1 · 1 DIC
+          </span>
+          <span id="actBlockChip" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold border-2">
+            Mundo 1
+          </span>
+        </div>
+        <button
+          type="button"
+          onclick="closeActivityModal()"
+          class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 border-2 border-slate-500 text-white font-extrabold text-sm cursor-pointer"
+          aria-label="Cerrar nivel"
+        >
+          Salir ✕
+        </button>
+      </div>
+
+      <!-- Cuerpo del Nivel en 3 Pasos Fijos -->
+      <div class="p-5 sm:p-6 space-y-5">
+
+        <!-- PASO 1: LEE LA MISIÓN -->
+        <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-game px-2.5 py-0.5 rounded-lg bg-sky-700 text-white text-xs font-extrabold uppercase">Paso 1 · Lee la misión</span>
+            <h3 id="actTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">Título</h3>
+          </div>
+          <p id="actQuestion" class="text-base sm:text-lg text-slate-900 leading-relaxed font-medium">
+            Enunciado corto y literal.
+          </p>
+        </div>
+
+        <!-- PASO 2: MIRA EL MAPA / ESQUEMA VISUAL -->
+        <div class="bg-amber-50/75 border-2 border-amber-400 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-game px-2.5 py-0.5 rounded-lg bg-amber-700 text-white text-xs font-extrabold uppercase">Paso 2 · Mira el dibujo</span>
+            <span id="actVisualCaption" class="text-xs font-extrabold text-amber-950">Esquema visual</span>
+          </div>
+          <div id="actVisualArea" class="bg-white border-2 border-amber-300 rounded-xl p-4 flex flex-col items-center justify-center min-h-[115px]">
+            <!-- Esquema SVG claro y literal -->
+          </div>
+
+          <!-- Botón de pista paso a paso del guía del juego -->
+          <div class="mt-3">
+            <button
+              type="button"
+              onclick="toggleGuidedHelp()"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-600 text-amber-950 text-sm font-extrabold cursor-pointer"
+            >
+              <span aria-hidden="true">🧭</span>
+              <span id="helpBtnLabel">Pedir pista al guía del juego</span>
+            </button>
+            <div id="actGuidedHelp" class="hidden mt-3 p-3.5 rounded-xl bg-white border-2 border-amber-500 text-slate-900 text-sm sm:text-base leading-relaxed">
+              <!-- Pista paso a paso -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3: ELIGE LA RESPUESTA (3 TARJETAS GRANDES) -->
+        <div class="bg-emerald-50/75 border-2 border-emerald-400 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-game px-2.5 py-0.5 rounded-lg bg-emerald-700 text-white text-xs font-extrabold uppercase">Paso 3 · Elige la respuesta</span>
+            <span class="text-xs font-extrabold text-emerald-950">Premio: +100 XP</span>
+          </div>
+
+          <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- 3 tarjetas grandes de respuesta -->
+          </div>
+
+          <!-- Opción secundaria por si prefiere teclear el número -->
+          <details class="mt-4">
+            <summary class="text-xs font-extrabold text-slate-700 cursor-pointer hover:text-slate-950 select-none">
+              Prefiero escribir el número con el teclado ▾
+            </summary>
+            <form onsubmit="submitTypedAnswer(event)" class="mt-2.5 flex flex-col sm:flex-row gap-2">
+              <label for="typedAnswerInput" class="sr-only">Escribe tu respuesta</label>
+              <input
+                type="text"
+                id="typedAnswerInput"
+                autocomplete="off"
+                placeholder="Escribe aquí tu respuesta..."
+                class="flex-1 px-4 py-2.5 rounded-xl bg-white border-2 border-slate-500 text-slate-900 font-bold text-base"
+              />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm cursor-pointer">
+                Comprobar
+              </button>
+            </form>
+          </details>
+        </div>
+
+        <!-- ZONA DE FEEDBACK TRANQUILA Y POSITIVA -->
+        <div id="actFeedback" class="hidden p-4 rounded-2xl border-2 text-base font-bold" role="status" aria-live="polite">
+          <!-- Retroalimentación -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA REINICIAR PARTIDA -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/80" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="resetModalTitle" class="text-xl font-extrabold text-slate-900 mb-2">¿Reiniciar la partida desde cero?</h3>
+      <p class="text-sm sm:text-base text-slate-700 mb-6">
+        Los puntos XP volverán a 0 y se volverán a tapar los 14 bloques del escenario pixelado.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-400 text-slate-900 text-sm font-extrabold cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold cursor-pointer">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE ACCESO AL MODO PROFE (CÓDIGO 240475) -->
+  <div id="teacherPinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/80" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-3 py-1 rounded-full bg-amber-100 border-2 border-amber-500 text-amber-950 text-xs font-extrabold">
+          🔒 Acceso Profesorado
+        </span>
+        <button type="button" onclick="closeTeacherPinModal()" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-900 font-extrabold cursor-pointer" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+      <h3 id="pinModalTitle" class="text-xl font-extrabold text-slate-900 mb-1.5">Activar Modo Profe</h3>
+      <p class="text-sm text-slate-700 mb-4">
+        Introduce el código docente para abrir todos los niveles y ver la solución en cada pista.
+      </p>
+      <form onsubmit="submitTeacherPin(event)" class="space-y-4">
+        <div>
+          <label for="teacherPinInput" class="block text-xs font-extrabold text-slate-800 mb-1.5">Código docente:</label>
+          <input
+            type="password"
+            id="teacherPinInput"
+            inputmode="numeric"
+            autocomplete="off"
+            class="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-500 text-slate-900 font-game text-lg tracking-widest"
+          />
+        </div>
+        <div id="teacherPinError" class="hidden p-3 rounded-xl bg-rose-50 border-2 border-rose-500 text-rose-900 text-xs font-extrabold">
+          Código incorrecto. Inténtalo de nuevo.
+        </div>
+        <div class="flex items-center justify-end gap-3">
+          <button type="button" onclick="closeTeacherPinModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-400 text-slate-900 text-sm font-extrabold cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer">
+            Entrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 14 NIVELES DE DICIEMBRE 2026 (COMUNITAT VALENCIANA)
+     * Temática Videojuegos · Adaptación 4.º Primaria en 1.º ESO · TEA
+     * Mensaje secreto de 14 caracteres: B O N   N A D A L   M A T E S !
+     * =========================================================================
+     */
+
+    const WORLD_STYLES = {
+      1: {
+        label: "Mundo 1 · Números y sumas",
+        chipClass: "bg-sky-100 text-sky-950 border-sky-400",
+        cardBorder: "border-sky-500 hover:border-sky-700",
+        headerBg: "bg-sky-100"
+      },
+      2: {
+        label: "Mundo 2 · Multiplicar y repartir",
+        chipClass: "bg-amber-100 text-amber-950 border-amber-400",
+        cardBorder: "border-amber-500 hover:border-amber-700",
+        headerBg: "bg-amber-100"
+      },
+      3: {
+        label: "Mundo 3 · Fracciones y barras",
+        chipClass: "bg-emerald-100 text-emerald-950 border-emerald-400",
+        cardBorder: "border-emerald-500 hover:border-emerald-700",
+        headerBg: "bg-emerald-100"
+      },
+      4: {
+        label: "Mundo 4 · Tienda, euros y reloj",
+        chipClass: "bg-purple-100 text-purple-950 border-purple-400",
+        cardBorder: "border-purple-500 hover:border-purple-700",
+        headerBg: "bg-purple-100"
+      }
+    };
+
+    // Helper visual: Barra de energía o corazones divididos en fracciones
+    function renderGameBarSVG(totalSlots, filledSlots, labelName = "energía") {
+      const slotW = Math.min(54, Math.floor(270 / totalSlots));
+      const totalW = slotW * totalSlots;
+      let rects = "";
+      for (let i = 0; i < totalSlots; i++) {
+        const fill = i < filledSlots ? "#10b981" : "#f1f5f9";
+        rects += `<rect x="${i * slotW + 2}" y="2" width="${slotW}" height="44" fill="${fill}" stroke="#0f172a" stroke-width="2.5"/>`;
+      }
+      return `
+        <div class="flex flex-col items-center gap-2.5">
+          <svg width="${totalW + 4}" height="48" viewBox="0 0 ${totalW + 4} 48" aria-label="Barra de ${labelName} dividida en ${totalSlots} partes con ${filledSlots} llenas">
+            ${rects}
+          </svg>
+          <p class="text-sm font-extrabold text-slate-800">
+            Hay <span class="text-emerald-800 underline">${filledSlots} bloques llenos</span> de un total de <strong>${totalSlots} bloques</strong>.
+          </p>
+        </div>
+      `;
+    }
+
+    // Helper visual: Filas y columnas de bloques/cofres para multiplicar o repartir
+    function renderChestGridSVG(numChests, itemsPerChest, itemIcon) {
+      let chestsHTML = "";
+      for (let c = 0; c < numChests; c++) {
+        let icons = "";
+        for (let i = 0; i < itemsPerChest; i++) {
+          icons += `<span class="text-xl leading-none">${itemIcon}</span>`;
+        }
+        chestsHTML += `
+          <div class="bg-amber-50 border-2 border-amber-500 rounded-xl px-3 py-2 flex flex-col items-center">
+            <span class="font-game text-[11px] font-extrabold text-amber-950 mb-1">Cofre ${c + 1}</span>
+            <div class="flex flex-wrap justify-center gap-1 max-w-[92px]">${icons}</div>
+          </div>
+        `;
+      }
+      return `<div class="flex flex-wrap justify-center gap-2.5">${chestsHTML}</div>`;
+    }
+
+    const GAMER_DAYS = [
+      {
+        id: 1,
+        levelNum: 1,
+        dayNum: 1,
+        weekday: "Martes",
+        dateLabel: "Martes 1 de diciembre",
+        isoDate: "2026-12-01",
+        world: 1,
+        icon: "🧱",
+        secretChar: "B",
+        wordBreakAfter: false,
+        title: "Construir el castillo de nieve",
+        question: "En tu inventario tienes <strong>145 bloques de nieve</strong> y recoges <strong>123 bloques más</strong> en la cueva. ¿Cuántos bloques tienes ahora en total?",
+        visualCaption: "Junta los bloques de los dos cofres",
+        visualHTML: `
+          <div class="grid grid-cols-2 gap-3 w-full max-w-md text-center">
+            <div class="bg-sky-50 border-2 border-sky-400 rounded-xl p-2.5">
+              <div class="text-2xl">🎒 🧱</div>
+              <div class="text-xs font-extrabold text-sky-950">Inventario</div>
+              <div class="font-game text-xl font-extrabold text-slate-900">145</div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-2.5">
+              <div class="text-2xl">⛏️ 🧱</div>
+              <div class="text-xs font-extrabold text-emerald-950">Cueva</div>
+              <div class="font-game text-xl font-extrabold text-slate-900">123</div>
+            </div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Suma las unidades: 5 + 3 = 8.<br><strong>Paso 2:</strong> Suma las decenas: 4 + 2 = 6.<br><strong>Paso 3:</strong> Suma las centenas: 1 + 1 = 2. Total = <strong>268 bloques</strong>.",
+        options: [
+          { value: "268", label: "268 bloques", sub: "145 + 123" },
+          { value: "258", label: "258 bloques", sub: "Falta 1 decena" },
+          { value: "168", label: "168 bloques", sub: "Falta 1 centena" }
+        ],
+        validAnswers: ["268"]
+      },
+      {
+        id: 2,
+        levelNum: 2,
+        dayNum: 2,
+        weekday: "Miércoles",
+        dateLabel: "Miércoles 2 de diciembre",
+        isoDate: "2026-12-02",
+        world: 2,
+        icon: "💎",
+        secretChar: "O",
+        wordBreakAfter: false,
+        title: "Los 4 cofres del tesoro",
+        question: "Has encontrado <strong>4 cofres</strong> y dentro de cada cofre hay <strong>6 gemas azules</strong>. ¿Cuántas gemas has conseguido en total?",
+        visualCaption: "4 cofres con 6 gemas en cada cofre",
+        visualHTML: renderChestGridSVG(4, 6, "💎"),
+        guidedHelp: "<strong>Paso 1:</strong> En cada cofre hay 6 gemas.<br><strong>Paso 2:</strong> Como son 4 cofres iguales, multiplica <strong>4 × 6 = 24 gemas</strong>.",
+        options: [
+          { value: "20", label: "20 gemas", sub: "4 × 5" },
+          { value: "24", label: "24 gemas", sub: "4 × 6" },
+          { value: "10", label: "10 gemas", sub: "4 + 6" }
+        ],
+        validAnswers: ["24"]
+      },
+      {
+        id: 3,
+        levelNum: 3,
+        dayNum: 3,
+        weekday: "Jueves",
+        dateLabel: "Jueves 3 de diciembre",
+        isoDate: "2026-12-03",
+        world: 3,
+        icon: "⚡",
+        secretChar: "N",
+        wordBreakAfter: true,
+        title: "Barra de energía del personaje",
+        question: "La barra de energía tiene <strong>4 bloques en total</strong> y hay <strong>3 bloques cargados</strong> de verde. ¿Qué fracción de energía tiene el personaje?",
+        visualCaption: "Cuenta los bloques verdes arriba y los totales abajo",
+        visualHTML: renderGameBarSVG(4, 3, "energía"),
+        guidedHelp: "<strong>Paso 1:</strong> Arriba ponemos los bloques verdes llenos: <strong>3</strong>.<br><strong>Paso 2:</strong> Abajo ponemos todos los bloques de la barra: <strong>4</strong>. Se escribe <strong>3/4</strong>.",
+        options: [
+          { value: "3/4", label: "3/4", sub: "3 de 4 bloques" },
+          { value: "1/4", label: "1/4", sub: "1 de 4 bloques" },
+          { value: "4/3", label: "4/3", sub: "Al revés" }
+        ],
+        validAnswers: ["3/4"]
+      },
+      {
+        id: 4,
+        levelNum: 4,
+        dayNum: 4,
+        weekday: "Viernes",
+        dateLabel: "Viernes 4 de diciembre",
+        isoDate: "2026-12-04",
+        world: 4,
+        icon: "🛡️",
+        secretChar: "N",
+        wordBreakAfter: false,
+        title: "Comprar un escudo en la tienda",
+        question: "Un escudo nuevo cuesta <strong>12 monedas</strong> en la tienda del juego. Pagas con una bolsa de <strong>20 monedas</strong>. ¿Cuántas monedas te devuelven?",
+        visualCaption: "20 monedas menos 12 monedas del escudo",
+        visualHTML: `
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <div class="px-4 py-3 rounded-xl bg-amber-100 border-2 border-amber-500 text-center">
+              <div class="text-xs font-extrabold text-amber-950">Pagas con</div>
+              <div class="font-game text-2xl font-extrabold text-slate-900">🪙 20</div>
+            </div>
+            <span class="text-2xl font-extrabold text-slate-800">−</span>
+            <div class="px-4 py-3 rounded-xl bg-sky-100 border-2 border-sky-500 text-center">
+              <div class="text-xs font-extrabold text-sky-950">Escudo</div>
+              <div class="font-game text-2xl font-extrabold text-slate-900">🛡️ 12</div>
+            </div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Resta a las 20 monedas el precio del escudo: <strong>20 − 12</strong>.<br><strong>Paso 2:</strong> De 12 hasta 20 van <strong>8 monedas</strong>.",
+        options: [
+          { value: "8", label: "8 monedas", sub: "20 − 12" },
+          { value: "10", label: "10 monedas", sub: "20 − 10" },
+          { value: "32", label: "32 monedas", sub: "20 + 12" }
+        ],
+        validAnswers: ["8", "8 monedas"]
+      },
+      {
+        id: 5,
+        levelNum: 5,
+        dayNum: 9,
+        weekday: "Miércoles",
+        dateLabel: "Miércoles 9 de diciembre",
+        isoDate: "2026-12-09",
+        world: 1,
+        icon: "🏆",
+        secretChar: "A",
+        wordBreakAfter: false,
+        title: "Tabla de récords de puntos",
+        question: "Mira las tres puntuaciones de la partida. ¿Cuál es la <strong>puntuación más alta</strong>?",
+        visualCaption: "Compara la primera cifra de cada puntuación (los millares)",
+        visualHTML: `
+          <div class="grid grid-cols-3 gap-3 w-full max-w-md text-center">
+            <div class="p-3 rounded-xl bg-slate-100 border-2 border-slate-400 font-game font-extrabold text-xl text-slate-900">2.450</div>
+            <div class="p-3 rounded-xl bg-slate-100 border-2 border-slate-400 font-game font-extrabold text-xl text-slate-900">4.120</div>
+            <div class="p-3 rounded-xl bg-slate-100 border-2 border-slate-400 font-game font-extrabold text-xl text-slate-900">3.890</div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Mira la primera cifra de cada número: <strong>2</strong>.450, <strong>4</strong>.120 y <strong>3</strong>.890.<br><strong>Paso 2:</strong> Como 4 mil es mayor que 3 mil y 2 mil, el récord es <strong>4.120</strong>.",
+        options: [
+          { value: "4120", label: "4.120 puntos", sub: "Empieza por 4 mil" },
+          { value: "3890", label: "3.890 puntos", sub: "Empieza por 3 mil" },
+          { value: "2450", label: "2.450 puntos", sub: "Empieza por 2 mil" }
+        ],
+        validAnswers: ["4120", "4.120"]
+      },
+      {
+        id: 6,
+        levelNum: 6,
+        dayNum: 10,
+        weekday: "Jueves",
+        dateLabel: "Jueves 10 de diciembre",
+        isoDate: "2026-12-10",
+        world: 2,
+        icon: "🧪",
+        secretChar: "D",
+        wordBreakAfter: false,
+        title: "Repartir 15 pociones en 3 mochilas",
+        question: "Tienes <strong>15 pociones mágicas</strong> y las repartes en partes iguales en <strong>3 mochilas</strong>. ¿Cuántas pociones van en cada mochila?",
+        visualCaption: "Repartir 15 pociones entre 3 mochilas",
+        visualHTML: renderChestGridSVG(3, 5, "🧪"),
+        guidedHelp: "<strong>Paso 1:</strong> Repartir en partes iguales es dividir: <strong>15 : 3</strong>.<br><strong>Paso 2:</strong> En la tabla del 3, 3 × 5 = 15. Hay <strong>5 pociones</strong> en cada mochila.",
+        options: [
+          { value: "5", label: "5 pociones", sub: "15 : 3 = 5" },
+          { value: "3", label: "3 pociones", sub: "15 : 5 = 3" },
+          { value: "12", label: "12 pociones", sub: "15 − 3 = 12" }
+        ],
+        validAnswers: ["5"]
+      },
+      {
+        id: 7,
+        levelNum: 7,
+        dayNum: 11,
+        weekday: "Viernes",
+        dateLabel: "Viernes 11 de diciembre",
+        isoDate: "2026-12-11",
+        world: 3,
+        icon: "❤️",
+        secretChar: "A",
+        wordBreakAfter: false,
+        title: "Medio corazón de vida",
+        question: "Un corazón de vida está partido en <strong>2 mitades iguales</strong> y queda <strong>1 mitad llena</strong>. ¿Qué fracción representa?",
+        visualCaption: "Barra de 2 partes con 1 parte llena",
+        visualHTML: renderGameBarSVG(2, 1, "vida"),
+        guidedHelp: "<strong>Paso 1:</strong> Hay <strong>1 parte</strong> llena de verde.<br><strong>Paso 2:</strong> El corazón completo tiene <strong>2 partes</strong>. La fracción es <strong>1/2</strong> (un medio).",
+        options: [
+          { value: "1/2", label: "1/2 (Un medio)", sub: "1 de 2 partes" },
+          { value: "1/3", label: "1/3 (Un tercio)", sub: "1 de 3 partes" },
+          { value: "2/2", label: "2/2 (Completo)", sub: "2 de 2 partes" }
+        ],
+        validAnswers: ["1/2"]
+      },
+      {
+        id: 8,
+        levelNum: 8,
+        dayNum: 14,
+        weekday: "Lunes",
+        dateLabel: "Lunes 14 de diciembre",
+        isoDate: "2026-12-14",
+        world: 4,
+        icon: "⏱️",
+        secretChar: "L",
+        wordBreakAfter: true,
+        title: "Tiempo de la misión especial",
+        question: "La misión navideña empieza a las <strong>10:00</strong> y dura <strong>30 minutos</strong>. ¿A qué hora termina la partida?",
+        visualCaption: "10:00 + 30 minutos",
+        visualHTML: `
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <div class="px-4 py-2.5 rounded-xl bg-purple-100 border-2 border-purple-500 text-center">
+              <div class="text-xs font-extrabold text-purple-950">Empieza</div>
+              <div class="font-game text-2xl font-extrabold text-slate-900">🕙 10:00</div>
+            </div>
+            <span class="font-game text-lg font-extrabold text-slate-800">+ 30 min ➔</span>
+            <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-500 text-center">
+              <div class="text-xs font-extrabold text-slate-800">Termina</div>
+              <div class="font-game text-2xl font-extrabold text-slate-900">🕥 ?</div>
+            </div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> La hora sigue siendo las 10.<br><strong>Paso 2:</strong> Suma 30 minutos a 00 minutos: termina a las <strong>10:30</strong>.",
+        options: [
+          { value: "10:30", label: "10:30", sub: "Diez y media" },
+          { value: "11:00", label: "11:00", sub: "Once en punto" },
+          { value: "10:15", label: "10:15", sub: "Diez y cuarto" }
+        ],
+        validAnswers: ["10:30", "10.30"]
+      },
+      {
+        id: 9,
+        levelNum: 9,
+        dayNum: 15,
+        weekday: "Martes",
+        dateLabel: "Martes 15 de diciembre",
+        isoDate: "2026-12-15",
+        world: 1,
+        icon: "🏹",
+        secretChar: "M",
+        wordBreakAfter: false,
+        title: "Flechas en el carcaj",
+        question: "Tenías <strong>85 flechas</strong> en tu mochila y has usado <strong>20 flechas</strong> en el tiro al blanco. ¿Cuántas flechas te quedan?",
+        visualCaption: "Resta: 85 menos 20",
+        visualHTML: `
+          <div class="flex items-center justify-center gap-4 text-center">
+            <div class="px-4 py-2 rounded-xl bg-sky-50 border-2 border-sky-400">
+              <div class="text-xs font-extrabold text-sky-950">Iniciales</div>
+              <div class="font-game text-2xl font-extrabold">85</div>
+            </div>
+            <span class="text-2xl font-extrabold">−</span>
+            <div class="px-4 py-2 rounded-xl bg-rose-50 border-2 border-rose-400">
+              <div class="text-xs font-extrabold text-rose-950">Usadas</div>
+              <div class="font-game text-2xl font-extrabold">20</div>
+            </div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Resta las unidades: 5 − 0 = 5.<br><strong>Paso 2:</strong> Resta las decenas: 8 − 2 = 6. Quedan <strong>65 flechas</strong>.",
+        options: [
+          { value: "65", label: "65 flechas", sub: "85 − 20" },
+          { value: "75", label: "75 flechas", sub: "85 − 10" },
+          { value: "105", label: "105 flechas", sub: "85 + 20" }
+        ],
+        validAnswers: ["65"]
+      },
+      {
+        id: 10,
+        levelNum: 10,
+        dayNum: 16,
+        weekday: "Miércoles",
+        dateLabel: "Miércoles 16 de diciembre",
+        isoDate: "2026-12-16",
+        world: 2,
+        icon: "🪙",
+        secretChar: "A",
+        wordBreakAfter: false,
+        title: "Monedas en 10 niveles bonus",
+        question: "En cada nivel bonus ganas <strong>8 monedas de oro</strong>. Si superas <strong>10 niveles bonus</strong>, ¿cuántas monedas ganas en total?",
+        visualCaption: "Multiplicar por 10: escribe un 0 a la derecha",
+        visualHTML: `
+          <div class="px-5 py-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-center">
+            <p class="font-game text-lg font-extrabold text-slate-900">10 niveles × 8 monedas = ?</p>
+            <p class="text-xs font-extrabold text-amber-950 mt-1">Truco gamer: 8 × 10 es el 8 con un 0 detrás</p>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Multiplicar un número por 10 es ponerle un 0 a la derecha.<br><strong>Paso 2:</strong> 8 × 10 = <strong>80 monedas</strong>.",
+        options: [
+          { value: "80", label: "80 monedas", sub: "10 × 8" },
+          { value: "18", label: "18 monedas", sub: "10 + 8" },
+          { value: "800", label: "800 monedas", sub: "100 × 8" }
+        ],
+        validAnswers: ["80"]
+      },
+      {
+        id: 11,
+        levelNum: 11,
+        dayNum: 17,
+        weekday: "Jueves",
+        dateLabel: "Jueves 17 de diciembre",
+        isoDate: "2026-12-17",
+        world: 3,
+        icon: "🔋",
+        secretChar: "T",
+        wordBreakAfter: false,
+        title: "Escudo mágico de 5 celdas",
+        question: "Mira la barra del escudo mágico. Tiene <strong>5 celdas en total</strong> y hay <strong>2 celdas activadas</strong> de verde. ¿Qué fracción está activada?",
+        visualCaption: "Cuenta las celdas verdes de un total de 5",
+        visualHTML: renderGameBarSVG(5, 2, "escudo"),
+        guidedHelp: "<strong>Paso 1:</strong> Cuenta las celdas verdes: hay <strong>2</strong>.<br><strong>Paso 2:</strong> Cuenta todas las celdas de la barra: hay <strong>5</strong>. La fracción es <strong>2/5</strong>.",
+        options: [
+          { value: "2/5", label: "2/5 (Dos quintos)", sub: "2 de 5 celdas" },
+          { value: "3/5", label: "3/5 (Tres quintos)", sub: "3 de 5 celdas" },
+          { value: "2/4", label: "2/4 (Dos cuartos)", sub: "2 de 4 celdas" }
+        ],
+        validAnswers: ["2/5"]
+      },
+      {
+        id: 12,
+        levelNum: 12,
+        dayNum: 18,
+        weekday: "Viernes",
+        dateLabel: "Viernes 18 de diciembre",
+        isoDate: "2026-12-18",
+        world: 4,
+        icon: "🌉",
+        secretChar: "E",
+        wordBreakAfter: false,
+        title: "El puente de bloques",
+        question: "Un puente en el mapa mide <strong>2 metros</strong> de largo. Si 1 metro son <strong>100 centímetros</strong>, ¿cuántos centímetros mide el puente?",
+        visualCaption: "1 metro = 100 cm · 2 metros = 100 cm + 100 cm",
+        visualHTML: `
+          <div class="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md justify-center">
+            <div class="px-4 py-2 rounded-xl bg-purple-100 border-2 border-purple-500 font-extrabold text-slate-900">1 metro = 100 cm</div>
+            <span class="font-extrabold">+</span>
+            <div class="px-4 py-2 rounded-xl bg-purple-100 border-2 border-purple-500 font-extrabold text-slate-900">1 metro = 100 cm</div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Cada metro equivale a 100 centímetros.<br><strong>Paso 2:</strong> Como son 2 metros, suma 100 + 100 = <strong>200 centímetros</strong>.",
+        options: [
+          { value: "200", label: "200 cm", sub: "2 × 100 cm" },
+          { value: "20", label: "20 cm", sub: "2 × 10 cm" },
+          { value: "102", label: "102 cm", sub: "100 + 2 cm" }
+        ],
+        validAnswers: ["200", "200cm", "200 cm"]
+      },
+      {
+        id: 13,
+        levelNum: 13,
+        dayNum: 21,
+        weekday: "Lunes",
+        dateLabel: "Lunes 21 de diciembre",
+        isoDate: "2026-12-21",
+        world: 2,
+        icon: "⭐",
+        secretChar: "S",
+        wordBreakAfter: false,
+        title: "Objeto multiplicador x2 (El doble)",
+        question: "Has conseguido <strong>14 estrellas</strong> y activas el poder <strong>×2 (el doble)</strong>. ¿Cuántas estrellas tienes ahora?",
+        visualCaption: "El doble es sumar el número dos veces (14 + 14)",
+        visualHTML: `
+          <div class="flex items-center justify-center gap-3">
+            <div class="px-4 py-2 rounded-xl bg-amber-50 border-2 border-amber-500 font-game font-extrabold text-lg">⭐ 14</div>
+            <span class="text-xl font-extrabold">+</span>
+            <div class="px-4 py-2 rounded-xl bg-amber-50 border-2 border-amber-500 font-game font-extrabold text-lg">⭐ 14</div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> El doble (×2) es sumar <strong>14 + 14</strong>.<br><strong>Paso 2:</strong> 10 + 10 = 20, y 4 + 4 = 8. Total = <strong>28 estrellas</strong>.",
+        options: [
+          { value: "28", label: "28 estrellas", sub: "14 + 14" },
+          { value: "7", label: "7 estrellas", sub: "La mitad de 14" },
+          { value: "24", label: "24 estrellas", sub: "14 + 10" }
+        ],
+        validAnswers: ["28"]
+      },
+      {
+        id: 14,
+        levelNum: 14,
+        dayNum: 22,
+        weekday: "Martes",
+        dateLabel: "Martes 22 de diciembre",
+        isoDate: "2026-12-22",
+        world: 1,
+        icon: "👑",
+        secretChar: "!",
+        wordBreakAfter: false,
+        title: "Nivel Final: El Cofre Legendario",
+        question: "Para abrir el Cofre Legendario de Navidad suma todos tus tesoros: <strong>10 diamantes</strong>, <strong>15 esmeraldas</strong> y <strong>5 rubíes</strong>. ¿Cuántos tesoros hay en total?",
+        visualCaption: "Suma los tres tipos de gemas del cofre",
+        visualHTML: `
+          <div class="grid grid-cols-3 gap-2.5 w-full max-w-md text-center">
+            <div class="p-2.5 rounded-xl bg-sky-50 border-2 border-sky-400">
+              <div class="text-xl">💎</div>
+              <div class="text-xs font-extrabold">Diamantes</div>
+              <div class="font-game text-lg font-extrabold">10</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-400">
+              <div class="text-xl">❇️</div>
+              <div class="text-xs font-extrabold">Esmeraldas</div>
+              <div class="font-game text-lg font-extrabold">15</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border-2 border-rose-400">
+              <div class="text-xl">♦️</div>
+              <div class="text-xs font-extrabold">Rubíes</div>
+              <div class="font-game text-lg font-extrabold">5</div>
+            </div>
+          </div>
+        `,
+        guidedHelp: "<strong>Paso 1:</strong> Junta primero 15 + 5 = 20.<br><strong>Paso 2:</strong> Suma ahora los 10 diamantes: 20 + 10 = <strong>30 tesoros</strong>.",
+        options: [
+          { value: "30", label: "30 tesoros", sub: "10 + 15 + 5" },
+          { value: "25", label: "25 tesoros", sub: "10 + 15" },
+          { value: "35", label: "35 tesoros", sub: "Sobran 5" }
+        ],
+        validAnswers: ["30"]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA PARTIDA Y ALMACENAMIENTO LOCAL INDEPENDIENTE
+    // =========================================================================
+    const STORAGE_KEY_GAMER = "adviento_gamer_tea_2026";
+    const TEACHER_PIN = "240475";
+
+    let state = {
+      teacherMode: false,
+      snowEnabled: true,
+      completedIds: [],
+      activeDayId: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_GAMER);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.completedIds)) {
+            state.completedIds = parsed.completedIds;
+          }
+          if (typeof parsed.snowEnabled === "boolean") {
+            state.snowEnabled = parsed.snowEnabled;
+          }
+        }
+      } catch (e) {
+        console.warn("No se pudo leer localStorage:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_GAMER, JSON.stringify({
+          completedIds: state.completedIds,
+          snowEnabled: state.snowEnabled
+        }));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage:", e);
+      }
+    }
+
+    function toggleSnowfall() {
+      state.snowEnabled = !state.snowEnabled;
+      saveState();
+      updateSnowButton();
+    }
+
+    function updateSnowButton() {
+      const btn = document.getElementById("btnToggleSnow");
+      const container = document.getElementById("pixelTrophyContainer");
+      if (!btn || !container) return;
+      btn.setAttribute("aria-pressed", String(state.snowEnabled));
+      btn.textContent = state.snowEnabled ? "❄️ Nieve: Sí" : "❄️ Nieve: No";
+      if (state.snowEnabled) {
+        container.classList.remove("snow-paused");
+      } else {
+        container.classList.add("snow-paused");
+      }
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isDayUnlocked(dayObj) {
+      if (state.teacherMode) return true;
+      return getTodayISO() >= dayObj.isoDate;
+    }
+
+    // =========================================================================
+    // ESCENARIO PIXEL ART DE VIDEOJUEGO EN 14 BLOQUES (SVG CON NIEVE SUAVE)
+    // =========================================================================
+    function renderPixelTrophyScene() {
+      const container = document.getElementById("pixelTrophyContainer");
+      const cols = 7;
+      const rows = 2;
+      const w = 280;
+      const h = 140;
+      const cellW = w / cols;
+      const cellH = h / rows;
+
+      // Copos pixelados cuadrados (blancos y azul muy claro) con caída lenta y tranquila
+      const backFlakesData = [
+        { x: 16, size: 4, color: "#e0f2fe", dur: 7.5, delay: -1.2 },
+        { x: 74, size: 4, color: "#ffffff", dur: 8.2, delay: -4.5 },
+        { x: 112, size: 4, color: "#e0f2fe", dur: 7.8, delay: -2.8 },
+        { x: 168, size: 4, color: "#ffffff", dur: 8.6, delay: -6.1 },
+        { x: 204, size: 4, color: "#e0f2fe", dur: 7.4, delay: -3.4 },
+        { x: 256, size: 4, color: "#ffffff", dur: 8.0, delay: -5.0 }
+      ];
+
+      const frontFlakesData = [
+        { x: 34, size: 5, color: "#ffffff", dur: 6.4, delay: -0.8 },
+        { x: 96, size: 4, color: "#ffffff", dur: 6.9, delay: -3.7 },
+        { x: 130, size: 5, color: "#f0f9ff", dur: 6.2, delay: -2.1 },
+        { x: 146, size: 4, color: "#ffffff", dur: 7.1, delay: -4.9 },
+        { x: 186, size: 5, color: "#ffffff", dur: 6.5, delay: -1.6 },
+        { x: 234, size: 4, color: "#f0f9ff", dur: 6.8, delay: -5.4 }
+      ];
+
+      const renderFlakes = (list) =>
+        list
+          .map(
+            (f) =>
+              `<rect class="pixel-snow-flake" x="${f.x}" y="0" width="${f.size}" height="${f.size}" fill="${f.color}" style="animation-duration: ${f.dur}s; animation-delay: ${f.delay}s;"/>`
+          )
+          .join("");
+
+      let fogBlocks = "";
+      for (let idx = 0; idx < 14; idx++) {
+        const dayObj = GAMER_DAYS[idx];
+        const isRevealed = state.teacherMode || state.completedIds.includes(dayObj.id);
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = col * cellW;
+        const y = row * cellH;
+
+        if (!isRevealed) {
+          fogBlocks += `
+            <g>
+              <rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+              <rect x="${x + 4}" y="${y + 4}" width="${cellW - 8}" height="${cellH - 8}" fill="#475569" rx="3"/>
+              <text x="${x + cellW / 2}" y="${y + cellH / 2 + 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#f8fafc">L${dayObj.levelNum}</text>
+            </g>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto block" role="img" aria-label="Escenario pixelado navideño con nieve cayendo suavemente sobre el árbol de bloques">
+          <!-- Cielo invernal pixelado -->
+          <rect x="0" y="0" width="280" height="104" fill="#0284c7"/>
+          <rect x="0" y="54" width="280" height="50" fill="#38bdf8"/>
+
+          <!-- Nubes pixeladas -->
+          <rect x="20" y="16" width="32" height="10" fill="#f8fafc"/>
+          <rect x="26" y="10" width="20" height="8" fill="#ffffff"/>
+          <rect x="212" y="18" width="36" height="10" fill="#f8fafc"/>
+          <rect x="220" y="12" width="20" height="8" fill="#ffffff"/>
+
+          <!-- Copos de nieve pixelados cayendo por detrás del árbol -->
+          <g aria-hidden="true">
+            ${renderFlakes(backFlakesData)}
+          </g>
+
+          <!-- Suelo de bloques de nieve y tierra estilo plataformas -->
+          <rect x="0" y="104" width="280" height="12" fill="#ffffff"/>
+          <rect x="0" y="112" width="280" height="4" fill="#e0f2fe"/>
+          <rect x="0" y="116" width="280" height="24" fill="#78350f"/>
+          <rect x="0" y="116" width="280" height="4" fill="#92400e"/>
+
+          <!-- Árbol de Navidad formado por bloques cuadrados con nieve en las puntas -->
+          <rect x="132" y="88" width="16" height="16" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+
+          <!-- Nivel inferior del árbol + bordes nevados -->
+          <rect x="100" y="72" width="80" height="16" fill="#15803d"/>
+          <rect x="100" y="72" width="10" height="5" fill="#ffffff"/>
+          <rect x="170" y="72" width="10" height="5" fill="#ffffff"/>
+          <rect x="100" y="84" width="80" height="4" fill="#f0f9ff"/>
+
+          <!-- Segundo nivel del árbol + nieve en ramas -->
+          <rect x="108" y="56" width="64" height="16" fill="#16a34a"/>
+          <rect x="108" y="56" width="10" height="5" fill="#ffffff"/>
+          <rect x="162" y="56" width="10" height="5" fill="#ffffff"/>
+          <rect x="112" y="68" width="56" height="4" fill="#f0f9ff"/>
+
+          <!-- Tercer nivel del árbol + nieve en ramas -->
+          <rect x="116" y="40" width="48" height="16" fill="#22c55e"/>
+          <rect x="116" y="40" width="8" height="5" fill="#ffffff"/>
+          <rect x="156" y="40" width="8" height="5" fill="#ffffff"/>
+          <rect x="120" y="52" width="40" height="4" fill="#f0f9ff"/>
+
+          <!-- Copa del árbol con copete de nieve -->
+          <rect x="124" y="26" width="32" height="14" fill="#4ade80"/>
+          <rect x="124" y="26" width="32" height="5" fill="#ffffff"/>
+
+          <!-- Estrella dorada brillante pixelada en la cima -->
+          <rect x="133" y="11" width="14" height="14" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+          <rect x="136" y="14" width="4" height="4" fill="#fef9c3"/>
+
+          <!-- Adornos cuadrados tipo píxel -->
+          <rect x="114" y="77" width="6" height="6" fill="#ef4444"/>
+          <rect x="158" y="77" width="6" height="6" fill="#facc15"/>
+          <rect x="137" y="77" width="6" height="6" fill="#38bdf8"/>
+          <rect x="124" y="61" width="6" height="6" fill="#38bdf8"/>
+          <rect x="149" y="61" width="6" height="6" fill="#ef4444"/>
+          <rect x="130" y="44" width="6" height="6" fill="#facc15"/>
+          <rect x="144" y="44" width="6" height="6" fill="#ef4444"/>
+
+          <!-- Bloques sorpresa dorados con "?" y nieve encima -->
+          <rect x="44" y="56" width="20" height="20" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <rect x="44" y="56" width="20" height="4" fill="#ffffff"/>
+          <text x="54" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="bold" fill="#ffffff">?</text>
+          <rect x="64" y="56" width="20" height="20" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <rect x="64" y="56" width="20" height="4" fill="#ffffff"/>
+
+          <!-- Cofre del tesoro a la derecha con toque de nieve en la tapa -->
+          <rect x="204" y="84" width="28" height="20" fill="#b45309" stroke="#451a03" stroke-width="2"/>
+          <rect x="204" y="84" width="28" height="4" fill="#ffffff"/>
+          <rect x="204" y="91" width="28" height="4" fill="#facc15"/>
+          <rect x="215" y="89" width="6" height="8" fill="#fef08a"/>
+
+          <!-- Copos de nieve pixelados cayendo suavemente por delante del árbol -->
+          <g aria-hidden="true">
+            ${renderFlakes(frontFlakesData)}
+          </g>
+
+          <!-- Bloques aún cubiertos (en Modo Profe se muestran todos abiertos) -->
+          ${fogBlocks}
+        </svg>
+      `;
+      updateSnowButton();
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN DE LA INTERFAZ
+    // =========================================================================
+    function renderAll() {
+      updateHeaderAndProgress();
+      renderInventorySlots();
+      renderPixelTrophyScene();
+      renderLevelsGrid();
+    }
+
+    function updateHeaderAndProgress() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" });
+      document.getElementById("todayDateBadge").textContent = `Hoy: ${fmt.format(now)}`;
+
+      const count = state.completedIds.length;
+      const total = GAMER_DAYS.length;
+      const xp = count * 100;
+
+      document.getElementById("xpCounter").textContent = xp;
+      document.getElementById("progressCounter").textContent = `${count}/${total} NIVELES`;
+
+      const pct = Math.round((count / total) * 100);
+      document.getElementById("xpProgressBar").style.width = `${pct}%`;
+      document.getElementById("xpProgressBarWrapper").setAttribute("aria-valuenow", String(count));
+
+      const toggleBtn = document.getElementById("btnToggleTeacher");
+      const knob = document.getElementById("teacherKnob");
+      const label = document.getElementById("modeLabel");
+      const noticeText = document.getElementById("statusNoticeText");
+
+      toggleBtn.setAttribute("aria-checked", String(state.teacherMode));
+      if (state.teacherMode) {
+        toggleBtn.classList.remove("bg-slate-300");
+        toggleBtn.classList.add("bg-amber-400");
+        knob.classList.remove("translate-x-0");
+        knob.classList.add("translate-x-5");
+        label.textContent = "Modo Profe (Todo abierto)";
+        noticeText.innerHTML = "<strong>Modo Profe activo:</strong> Todos los niveles están desbloqueados para revisar o proyectar.";
+      } else {
+        toggleBtn.classList.add("bg-slate-300");
+        toggleBtn.classList.remove("bg-amber-400");
+        knob.classList.add("translate-x-0");
+        knob.classList.remove("translate-x-5");
+        label.textContent = "Modo Aula (Por fecha)";
+        noticeText.innerHTML = "Selecciona el nivel del día de hoy para empezar la misión y ganar +100 XP.";
+      }
+    }
+
+    function renderInventorySlots() {
+      const grid = document.getElementById("secretLettersGrid");
+      const victory = document.getElementById("victoryBanner");
+      grid.innerHTML = "";
+
+      GAMER_DAYS.forEach((day) => {
+        const done = state.completedIds.includes(day.id);
+        const slot = document.createElement("div");
+        slot.className = done
+          ? "font-game w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-amber-400 border-2 border-slate-900 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow-2xs"
+          : "font-game w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-slate-100 border-2 border-slate-400 text-slate-500 font-extrabold text-base flex items-center justify-center";
+        slot.textContent = done ? day.secretChar : "?";
+        slot.setAttribute(
+          "aria-label",
+          done ? `Nivel ${day.levelNum}: letra ${day.secretChar}` : `Nivel ${day.levelNum}: bloqueado`
+        );
+        grid.appendChild(slot);
+
+        if (day.wordBreakAfter) {
+          const sp = document.createElement("div");
+          sp.className = "w-2 sm:w-3";
+          grid.appendChild(sp);
+        }
+      });
+
+      if (state.completedIds.length === GAMER_DAYS.length) {
+        victory.classList.remove("hidden");
+      } else {
+        victory.classList.add("hidden");
+      }
+    }
+
+    function renderLevelsGrid() {
+      const grid = document.getElementById("calendarGrid");
+      const todayISO = getTodayISO();
+      grid.innerHTML = "";
+
+      GAMER_DAYS.forEach((day) => {
+        const unlocked = isDayUnlocked(day);
+        const completed = state.completedIds.includes(day.id);
+        const isToday = todayISO === day.isoDate;
+        const style = WORLD_STYLES[day.world];
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+
+        let classes = "pixel-box text-left rounded-3xl border-2 overflow-hidden flex flex-col justify-between min-h-[180px] ";
+        if (completed) {
+          classes += "bg-emerald-50 border-emerald-600 cursor-pointer";
+        } else if (unlocked) {
+          classes += `bg-white ${style.cardBorder} cursor-pointer ${isToday ? "ring-4 ring-sky-400" : ""}`;
+        } else {
+          classes += "bg-slate-200 border-slate-400 opacity-80 cursor-not-allowed";
+        }
+
+        btn.className = classes;
+        btn.disabled = !unlocked;
+        btn.setAttribute(
+          "aria-label",
+          `Nivel ${day.levelNum}, ${day.dateLabel}. ${day.title}. ${completed ? "Completado" : unlocked ? "Disponible" : "Bloqueado hasta su fecha"}`
+        );
+
+        if (unlocked) {
+          btn.onclick = () => openActivityModal(day.id);
+        }
+
+        let statusBadge = "";
+        if (completed) {
+          statusBadge = `<span class="font-game px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">✓ +100 XP</span>`;
+        } else if (unlocked) {
+          statusBadge = isToday
+            ? `<span class="font-game px-2.5 py-1 rounded-lg bg-sky-700 text-white text-xs font-extrabold">★ HOY</span>`
+            : `<span class="font-game px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-xs font-extrabold">JUGAR</span>`;
+        } else {
+          statusBadge = `<span class="font-game px-2.5 py-1 rounded-lg bg-slate-300 text-slate-700 text-xs font-bold">🔒 ${day.dayNum} DIC</span>`;
+        }
+
+        btn.innerHTML = `
+          <div class="w-full">
+            <div class="px-4 py-2.5 ${completed ? "bg-emerald-100" : unlocked ? style.headerBg : "bg-slate-300"} border-b-2 border-slate-300 flex items-center justify-between">
+              <div>
+                <span class="font-game text-xs font-extrabold uppercase text-slate-700 block">NIVEL ${day.levelNum}</span>
+                <span class="text-base font-extrabold text-slate-900">${day.dayNum} Dic · ${day.weekday}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="p-4">
+              <div class="flex items-start gap-2.5">
+                <span class="text-2xl shrink-0" aria-hidden="true">${unlocked ? day.icon : "🧱"}</span>
+                <h3 class="text-base font-extrabold text-slate-900 leading-snug">
+                  ${unlocked ? day.title : `Nivel bloqueado hasta el ${day.dayNum} dic`}
+                </h3>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 pb-3 pt-1 flex items-center justify-between text-xs font-extrabold text-slate-600">
+            <span>${unlocked ? style.label : "Se desbloquea en su fecha"}</span>
+            ${completed ? `<span class="font-game text-emerald-800">[${day.secretChar}]</span>` : ""}
+          </div>
+        `;
+
+        grid.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // MODAL DE NIVEL (3 PASOS PREDECIBLES)
+    // =========================================================================
+    function openActivityModal(dayId) {
+      const day = GAMER_DAYS.find((d) => d.id === dayId);
+      if (!day) return;
+
+      state.activeDayId = dayId;
+      const style = WORLD_STYLES[day.world];
+      const alreadyDone = state.completedIds.includes(dayId);
+
+      document.getElementById("actLevelChip").textContent = `NIVEL ${day.levelNum} · ${day.dayNum} DICIEMBRE`;
+      const blockChip = document.getElementById("actBlockChip");
+      blockChip.textContent = style.label;
+      blockChip.className = `px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold border-2 ${style.chipClass}`;
+
+      document.getElementById("actTitle").textContent = `${day.icon} ${day.title}`;
+      document.getElementById("actQuestion").innerHTML = day.question;
+      document.getElementById("actVisualCaption").textContent = day.visualCaption;
+      document.getElementById("actVisualArea").innerHTML = day.visualHTML;
+
+      // Pista del guía (incluye respuesta correcta solo en Modo Profe)
+      const helpBox = document.getElementById("actGuidedHelp");
+      helpBox.classList.add("hidden");
+      helpBox.innerHTML = state.teacherMode
+        ? `${day.guidedHelp}<div class="mt-2 pt-2 border-t border-amber-400 text-xs font-extrabold text-amber-950">🔑 Solución (Modo Profe): ${day.validAnswers[0]} · Letra: "${day.secretChar}"</div>`
+        : day.guidedHelp;
+      document.getElementById("helpBtnLabel").textContent = "Pedir pista al guía del juego";
+
+      // 3 tarjetas grandes de respuesta
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      day.options.forEach((opt) => {
+        const optBtn = document.createElement("button");
+        optBtn.type = "button";
+        optBtn.className =
+          "pixel-box p-3.5 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-800 text-center cursor-pointer flex flex-col items-center justify-center";
+        optBtn.innerHTML = `
+          <span class="text-lg sm:text-xl font-extrabold text-slate-900">${opt.label}</span>
+          <span class="font-game text-xs font-bold text-slate-600 mt-0.5">${opt.sub}</span>
+        `;
+        optBtn.onclick = () => evaluateAnswer(opt.value);
+        optionsContainer.appendChild(optBtn);
+      });
+
+      document.getElementById("typedAnswerInput").value = "";
+
+      const feedback = document.getElementById("actFeedback");
+      if (alreadyDone) {
+        feedback.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-600 text-emerald-950 text-base font-bold";
+        feedback.innerHTML = `✅ ¡Nivel ${day.levelNum} ya superado (+100 XP)! Has conseguido la letra <strong>"${day.secretChar}"</strong>.`;
+        feedback.classList.remove("hidden");
+      } else {
+        feedback.classList.add("hidden");
+      }
+
+      const modal = document.getElementById("activityModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeActivityModal() {
+      const modal = document.getElementById("activityModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.activeDayId = null;
+    }
+
+    function toggleGuidedHelp() {
+      const box = document.getElementById("actGuidedHelp");
+      const label = document.getElementById("helpBtnLabel");
+      const hidden = box.classList.contains("hidden");
+      if (hidden) {
+        box.classList.remove("hidden");
+        label.textContent = "Ocultar pista";
+      } else {
+        box.classList.add("hidden");
+        label.textContent = "Pedir pista al guía del juego";
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/,/g, ".");
+    }
+
+    function submitTypedAnswer(event) {
+      event.preventDefault();
+      const val = document.getElementById("typedAnswerInput").value;
+      if (!val.trim()) return;
+      evaluateAnswer(val);
+    }
+
+    function evaluateAnswer(givenValue) {
+      if (!state.activeDayId) return;
+      const day = GAMER_DAYS.find((d) => d.id === state.activeDayId);
+      const feedback = document.getElementById("actFeedback");
+
+      const cleanGiven = normalizeText(givenValue);
+      const isRight = day.validAnswers.some((ans) => normalizeText(ans) === cleanGiven);
+
+      if (isRight) {
+        if (!state.completedIds.includes(day.id)) {
+          state.completedIds.push(day.id);
+          saveState();
+        }
+        renderAll();
+        feedback.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-600 text-emerald-950 text-base font-bold";
+        feedback.innerHTML = `🎉 ¡Nivel completado! Has ganado <strong>+100 XP</strong>, la letra <span class="font-game inline-block px-2.5 py-0.5 mx-1 rounded-lg bg-amber-400 border border-slate-900 text-slate-950 font-extrabold">${day.secretChar}</span> y has desbloqueado un bloque del escenario.`;
+        feedback.classList.remove("hidden");
+      } else {
+        feedback.className = "p-4 rounded-2xl border-2 bg-amber-50 border-amber-500 text-amber-950 text-base font-bold";
+        feedback.innerHTML = `🧭 Todavía no. Mira el dibujo del <strong>Paso 2</strong> o pulsa <strong>"Pedir pista al guía del juego"</strong> y prueba otra tarjeta.`;
+        feedback.classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // MODO PROFE (CÓDIGO 240475) Y REINICIO DE PARTIDA
+    // =========================================================================
+    function toggleTeacherMode() {
+      if (state.teacherMode) {
+        state.teacherMode = false;
+        renderAll();
+      } else {
+        const modal = document.getElementById("teacherPinModal");
+        const input = document.getElementById("teacherPinInput");
+        document.getElementById("teacherPinError").classList.add("hidden");
+        input.value = "";
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => input.focus(), 60);
+      }
+    }
+
+    function closeTeacherPinModal() {
+      const modal = document.getElementById("teacherPinModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitTeacherPin(event) {
+      event.preventDefault();
+      const input = document.getElementById("teacherPinInput");
+      if (input.value.trim() === TEACHER_PIN) {
+        state.teacherMode = true;
+        closeTeacherPinModal();
+        renderAll();
+      } else {
+        document.getElementById("teacherPinError").classList.remove("hidden");
+        input.select();
+      }
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById("resetModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("resetModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmReset() {
+      state.completedIds = [];
+      saveState();
+      closeResetModal();
+      renderAll();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeActivityModal();
+        closeResetModal();
+        closeTeacherPinModal();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
